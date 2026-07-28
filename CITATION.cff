@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Cardiomorphology Pipeline"
+abstract: >-
+  Single-cell morphological profiling pipeline for high-content fluorescence
+  microscopy. Covers preprocessing and MAD z-score normalization of raw
+  per-well data, per-feature violin plots with non-parametric statistics,
+  feature-relationship and differential-correlation analysis, and UMAP with
+  HDBSCAN mapping of morphology space. Developed for cardiac disease models;
+  the methods apply to any Cell Painting-style dataset.
+type: software
+authors:
+  - family-names: Alimov
+    given-names: Nikita
+license: BSD-3-Clause
+version: 0.1.0
+date-released: "2026-07-27"
+repository-code: "https://github.com/nikalimov/cardiomorphology-pipeline"
+keywords:
+  - single-cell
+  - morphological-profiling
+  - cell-painting
+  - high-content-imaging
+  - fluorescence-microscopy
+  - image-based-profiling
+  - umap
+  - hdbscan

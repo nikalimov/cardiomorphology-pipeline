@@ -1,0 +1,28 @@
+# --- DATA ---
+data/
+
+# --- OUTPUTS & PLOTS ---
+*.csv
+*.xlsx
+*.pdf
+*.png
+*.txt
+plots/
+outputs/
+
+# --- AI & MODEL WEIGHTS ---
+*.pth
+*.ckpt
+*.pkl
+dataset/
+images/
+lightning_logs/
+runs/
+
+# --- SYSTEM JUNK ---
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
+
+# --- LOCAL TOOLING CONFIG ---
+.vscode/
