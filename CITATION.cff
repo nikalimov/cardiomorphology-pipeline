@@ -3,18 +3,22 @@ message: "If you use this software, please cite it as below."
 title: "Cardiomorphology Pipeline"
 abstract: >-
   Single-cell morphological profiling pipeline for high-content fluorescence
-  microscopy. Covers preprocessing and MAD z-score normalization of raw
-  per-well data, per-feature violin plots with non-parametric statistics,
-  feature-relationship and differential-correlation analysis, and UMAP with
-  HDBSCAN mapping of morphology space. Developed for cardiac disease models;
-  the methods apply to any Cell Painting-style dataset.
+  microscopy, built for images acquired on an Operetta high-content imager
+  and segmented and measured in Signals Image Artist. Covers preprocessing of raw per-well data (gating, filtering,
+  MAD z-score normalization, spherizing); hypothesis-driven analysis of
+  curated features with well-level statistics, two-way ANOVA and
+  differential-correlation (rewiring) analysis; and UMAP with HDBSCAN mapping
+  of morphology space, with well-level cluster fingerprints. Developed for
+  cardiac disease models; the methods apply to any image-based profiling
+  dataset, from a small set of curated, interpretable features to full Cell
+  Painting feature sets.
 type: software
 authors:
   - family-names: Alimov
     given-names: Nikita
 license: BSD-3-Clause
-version: 0.1.0
-date-released: "2026-07-27"
+version: 0.2.0
+date-released: "2026-12-01"
 repository-code: "https://github.com/nikalimov/cardiomorphology-pipeline"
 keywords:
   - single-cell

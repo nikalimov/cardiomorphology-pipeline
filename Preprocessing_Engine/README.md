@@ -2,7 +2,7 @@
 
 Raw SIMA data → gated, filtered, normalized, spherized, UMAP-ready CSV.
 
-Sits upstream of all analysis engines (UMAP, Heatmap, Feature Plotter). When data passes through here, all filter stubs in those engines stay **off**.
+Sits upstream of all analysis engines (UMAP, Curated). When data passes through here, all filter stubs in those engines stay **off**.
 
 ---
 
@@ -19,7 +19,7 @@ Cell 7         — export
       ↓
 data/preprocessed/   ← preprocessed CSV + run_info JSON/TXT
       ↓
-UMAP_Engine / Heatmap_Engine / Feature_Plotter
+UMAP_Engine / Curated_Engine
 ```
 
 ---
@@ -58,6 +58,8 @@ Relative to the repository root:
 ## Input
 
 **Raw mode** — an experiment subfolder in `data/raw/` containing SIMA `.txt` files (one per well). A matching `{name}_Metadata.csv` must exist in `data/maps/` (generate with Cells 0a/0b).
+
+**Stain names** — while filling in the plate map, add a **Channels | Stain** block under the well grid (same sheet, one row per channel, e.g. `Alexa 488 | Phalloidin`). This engine doesn't need it, but the downstream engines read it to label plots with the stain each channel carried in this experiment. Without it they show plain channel names.
 
 **Combined mode** — a pre-combined `.tsv` in `data/combined/` saved by a previous run of this notebook. Labels already merged in — skips straight to filtering.
 
@@ -205,7 +207,7 @@ With `ENABLE_SPHERIZE = True`, both CSVs are exported in a single run:
 
 ```
 *_preprocessed_spherized_{date}.csv  → UMAP Engine (DATASET_MODE='painting', PCA_N_COMPONENTS=50)
-*_preprocessed_{date}.csv            → Feature_Plotter, Heatmap_Engine, UMAP fingerprinting
+*_preprocessed_{date}.csv            → Curated_Engine, UMAP fingerprinting
 ```
 
 In downstream engines, set `EXCLUDE_FEATURE_PATTERNS = ['568']` to exclude the mCherry transfection marker from morphological analysis while keeping it available for expression-phenotype correlation work.

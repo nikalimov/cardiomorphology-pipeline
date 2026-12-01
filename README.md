@@ -1,6 +1,6 @@
 # Cardiomorphology Pipeline
 
-Single-cell morphological profiling for high-content fluorescence microscopy, developed for cardiac disease models. The methods are general — any Cell Painting-style dataset works. Raw SIMA data enters the Preprocessing Engine and exits as a clean, normalized CSV that all downstream engines read directly.
+Single-cell morphological profiling for high-content fluorescence microscopy, developed for cardiac disease models. Images are acquired on an Operetta high-content imager, then segmented and measured in Signals Image Artist (SImA). The methods are general — they work on any image-based profiling dataset, from a small set of curated, interpretable features to full Cell Painting feature sets. Raw SIMA data enters the Preprocessing Engine and exits as a clean, normalized CSV that all downstream engines read directly.
 
 **Status:** research code, actively developed.
 
@@ -18,8 +18,7 @@ Raw microscope data (SIMA .txt files, one per well)
  data/preprocessed/     ← preprocessed CSV + run_info JSON/TXT
        ↓
  ┌─────────────────────────────────────────────┐
- │  Feature_Plotter   per-feature violin plots │
- │  Heatmap_Engine    feature relationships    │  ← run in any order
+ │  Curated_Engine    rank → violins → ANOVA   │  ← run in any order
  │  UMAP_Engine       dimensionality reduction │
  └─────────────────────────────────────────────┘
 ```
@@ -38,28 +37,21 @@ Takes raw SIMA `.txt` files, applies a 568 fluorescence transfection gate, remov
 - MAD z-score normalization (mock-anchored, per-plate capable)
 - Provenance receipt: JSON + plain-text `.txt` per run
 
-### `/Feature_Plotter` — Violin plots
-Publication-ready per-feature violin plots with Mann-Whitney U statistics. Outputs PDF violins + `_stats.csv` per feature + `run_info.txt`.
+### `/Curated_Engine` — Hypothesis-driven analysis (curated feature sets)
+Rank-first analysis of a small, curated feature set. Every statistic treats the **well** as the replicate.
+One ranked table describes every feature's pattern (core effect, construct-selective, condition-dependent,
+background); the plots zoom into it.
 
-- Two-tier smart group sorting (condition → variant, longest-match)
-- Local or global control mode for statistics
-- Per-group visual outlier cropping (statistics always use full data)
+- **Ranked table:** well-level Welch tests vs control, BH within each feature, several well summaries (median, fraction responding, spread).
+- **Overview heatmap:** comparisons × features effect sizes (clipped, symlog and full-scale versions).
+- **Violins:** per-feature, with per-well dots and a stats legend.
+- **Two-way ANOVA:** construct × condition with interaction, on per-well values.
+- **Rewiring + pair zoom:** Fisher-z differential correlation between conditions, and the 2-D clouds behind it.
 
-### `/Heatmap_Engine` — Feature-relationship analysis (curated feature sets)
-Four tools for a small, curated feature set (~50–100 interpretable features), all reading one
-experiment-config cell (Cell 1). Answers *what changed* and *which features move together* — and how
-those relationships rewire between conditions.
-
-- **Signature heatmap:** conditions × features, colour = each feature's effect size vs control (*what changed*).
-- **Correlation heatmap:** feature × feature within a state, clustered → *which features go together* (modules).
-- **Differential correlation:** Fisher-z difference vs a matched control → how relationships *rewire* (default FHOD3-variant vs mock), with a Cohen's-q-ranked most-rewired table.
-- **Pair zoom-in:** the 2-D clouds for a rewired pair, one panel per condition, with per-group trend lines.
-
-Reads the **non-spherized** preprocessed CSV. Shared helpers live in `pipeline_common.py`
-(loader, metadata columns, palette, folder/receipt helpers, Fisher-z), imported by the Heatmap Engine.
+Reads the **non-spherized** preprocessed CSV. Shared statistics live in `pipeline_common.py`.
 
 ### `/UMAP_Engine` — Dimensionality reduction
-UMAP embedding of the full feature space across all groups. Includes HDBSCAN clustering, feature fingerprinting, cluster composition/enrichment charts, cluster export, and parameter sweep with silhouette leaderboard. A localized-UMAP mode (Cells 9–10) recomputes UMAP/HDBSCAN/fingerprint on a chosen treatment or cluster subset to surface within-subgroup structure.
+UMAP embedding of the full feature space across all groups. Includes HDBSCAN clustering, a one-page cluster fingerprint report (well-level statistics, plain-English feature names, per-well QC), cluster composition/enrichment charts, optional per-cluster histogram export as editable SVGs, cluster export, and an outcome-blind `N_NEIGHBORS` selector that runs before clustering. A localized-UMAP mode (Cells 8–9) recomputes UMAP/HDBSCAN/fingerprint on a chosen treatment or cluster subset to surface within-subgroup structure.
 
 **Limitations — read before interpreting cluster statistics.** Cell morphology is a **continuum**, not a set of
 discrete types, which makes two things this engine does lossy. First, hard HDBSCAN clustering assigns
@@ -92,7 +84,7 @@ conda activate work
 Then select the `work` kernel in Jupyter and run any engine's notebook top to bottom.
 
 **One setting to change after cloning.** Each notebook's first cell defines the project root it reads and writes
-under — `PROJECT_ROOT` in the Preprocessing Engine, `FOLDER_PATH` in the UMAP and Heatmap Engines, and the
+under — `PROJECT_ROOT` in the Preprocessing Engine, `FOLDER_PATH` in the UMAP Engine, and the
 `sys.path` entry that locates `pipeline_common.py`. Point these at wherever the repository lives on your machine;
 everything else is derived from them.
 
